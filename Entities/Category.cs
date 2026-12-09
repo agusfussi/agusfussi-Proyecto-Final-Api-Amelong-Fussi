@@ -15,4 +15,3 @@ namespace ApiRestaurantes.Entities
         public ICollection<Product> Products { get; set; } = new List<Product>();
     }
 }
-}
