@@ -4,6 +4,10 @@ using ApiRestaurantes.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using ApiRestaurantes.Repositories.Implementations;
+using ApiRestaurantes.Repositories.Interfaces;
+using ApiRestaurantes.Services.Implementations;
+using ApiRestaurantes.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
