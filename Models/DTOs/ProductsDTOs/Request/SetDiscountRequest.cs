@@ -1,10 +1,10 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace ApiRestaurantes.Models.DTOs.ProductsDTOs.Request
 {
     public class SetDiscountRequest
     {
-        [Range(typeof(decimal), "0", "100")]
-        public decimal DiscountPercentage { get; set; }
+        [Range(0, 100)]
+        public int Discount { get; set; }
     }
 }
