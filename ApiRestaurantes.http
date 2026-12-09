@@ -1,6 +1,6 @@
 @ApiRestaurantes_HostAddress = http://localhost:5144
 
-GET {{ApiRestaurantes_HostAddress}}/weatherforecast/
+GET {{ApiRestaurantes_HostAddress}}/swagger/v1/swagger.json
 Accept: application/json
 
 ###
