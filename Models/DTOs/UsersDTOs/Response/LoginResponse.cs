@@ -1,4 +1,4 @@
-namespace ApiRestaurantes.Models.DTOs.UsersDTOs.Response
+﻿namespace ApiRestaurantes.Models.DTOs.UsersDTOs.Response
 {
     public class LoginResponse
     {

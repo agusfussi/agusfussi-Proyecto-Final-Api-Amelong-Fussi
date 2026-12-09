@@ -1,4 +1,4 @@
-namespace ApiRestaurantes.Models.DTOs.ProductsDTOs.Response
+﻿namespace ApiRestaurantes.Models.DTOs.ProductsDTOs.Response
 {
     public class ProductResponse
     {
