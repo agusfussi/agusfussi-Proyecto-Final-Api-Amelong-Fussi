@@ -21,6 +21,30 @@ namespace ApiRestaurantes.Controllers
             _authenticationService = authenticationService;
         }
 
+        [HttpGet]
+        public async Task<IActionResult> GetAllRestaurants()
+        {
+            var restaurants = await _userService.GetAllRestaurantsAsync();
+
+            return Ok(restaurants);
+        }
+
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetRestaurantById(int id)
+        {
+            var restaurant = await _userService.GetRestaurantByIdAsync(id);
+
+            if (restaurant is null)
+            {
+                return NotFound(new
+                {
+                    message = "Restaurante no encontrado."
+                });
+            }
+
+            return Ok(restaurant);
+        }
+
         [HttpPost("register")]
         public async Task<IActionResult> Register(
             RegisterUserRequest request)
@@ -105,7 +129,6 @@ namespace ApiRestaurantes.Controllers
             return NoContent();
         }
 
-        [AllowAnonymous]
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginRequest request)
         {

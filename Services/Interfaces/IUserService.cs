@@ -5,7 +5,11 @@ namespace ApiRestaurantes.Services.Interfaces
 {
 	public interface IUserService
 	{
-		Task<UserResponse?> GetByIdAsync(int id);
+        Task<List<RestaurantResponse>> GetAllRestaurantsAsync();
+
+        Task<RestaurantResponse?> GetRestaurantByIdAsync(int id);
+
+        Task<UserResponse?> GetByIdAsync(int id);
 
 		Task<UserResponse?> RegisterAsync(RegisterUserRequest request);
 

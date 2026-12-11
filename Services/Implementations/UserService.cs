@@ -17,6 +17,20 @@ namespace ApiRestaurantes.Services.Implementations
             _userRepository = userRepository;
         }
 
+        public async Task<List<RestaurantResponse>> GetAllRestaurantsAsync()
+        {
+            var users = await _userRepository.GetAllAsync();
+
+            return users.Select(ToRestaurantResponse).ToList();
+        }
+
+        public async Task<RestaurantResponse?> GetRestaurantByIdAsync(int id)
+        {
+            var user = await _userRepository.GetByIdAsync(id);
+
+            return user is null ? null : ToRestaurantResponse(user);
+        }
+
         public async Task<UserResponse?> GetByIdAsync(int id)
         {
             var user = await _userRepository.GetByIdAsync(id);
@@ -106,6 +120,17 @@ namespace ApiRestaurantes.Services.Implementations
                 RestaurantName = user.RestaurantName,
                 FirstName = user.FirstName,
                 LastName = user.LastName,
+                Address = user.Address,
+                PhoneNumber = user.PhoneNumber
+            };
+        }
+
+        private static RestaurantResponse ToRestaurantResponse(User user)
+        {
+            return new RestaurantResponse
+            {
+                Id = user.Id,
+                RestaurantName = user.RestaurantName,
                 Address = user.Address,
                 PhoneNumber = user.PhoneNumber
             };
