@@ -1,6 +1,5 @@
 using System.Security.Claims;
 using ApiRestaurantes.Models.DTOs.UsersDTOs.Request;
-using ApiRestaurantes.Models.DTOs.UsersDTOs.Response;
 using ApiRestaurantes.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -53,8 +52,6 @@ namespace ApiRestaurantes.Controllers
         }
 
         [HttpPost("{id:int}/visits")]
-        [ProducesResponseType(StatusCodes.Status204NoContent)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public IActionResult RegisterVisit(int id)
         {
             if (!_userService.RegisterVisit(id))
@@ -67,7 +64,7 @@ namespace ApiRestaurantes.Controllers
 
         [Authorize]
         [HttpGet("me/visits")]
-        public ActionResult<VisitReportResponse> GetMyVisitReport()
+        public IActionResult GetMyVisitReport()
         {
             var report = _userService.GetVisitReport(GetAuthenticatedUserId());
             if (report is null)
