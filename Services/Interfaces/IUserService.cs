@@ -10,6 +10,10 @@ namespace ApiRestaurantes.Services.Interfaces
 
         RestaurantResponse? GetRestaurantById(int id);
 
+        bool RegisterVisit(int restaurantId);
+
+        VisitReportResponse? GetVisitReport(int restaurantId);
+
         UserResponse? GetById(int id);
 
 		UserResponse? Register(RegisterUserRequest request);

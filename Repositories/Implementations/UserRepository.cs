@@ -1,6 +1,7 @@
 using ApiRestaurantes.Data;
 using ApiRestaurantes.Entities;
 using ApiRestaurantes.Repositories.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace ApiRestaurantes.Repositories.Implementations
 {
@@ -22,6 +23,17 @@ namespace ApiRestaurantes.Repositories.Implementations
         {
             return _context.Users
                 .FirstOrDefault(user => user.Id == id);
+        }
+
+        public bool IncrementVisitCount(int id)
+        {
+            // SQLite suma directamente para conservar las visitas simultáneas.
+            var updatedRows = _context.Users
+                .Where(user => user.Id == id)
+                .ExecuteUpdate(update => update
+                    .SetProperty(user => user.VisitCount, user => user.VisitCount + 1));
+
+            return updatedRows == 1;
         }
 
         public User? GetByRestaurantName(string restaurantName)

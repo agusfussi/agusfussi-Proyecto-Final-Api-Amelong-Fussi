@@ -8,6 +8,8 @@ namespace ApiRestaurantes.Repositories.Interfaces
 
         User? GetById(int id);
 
+        bool IncrementVisitCount(int id);
+
         User? GetByRestaurantName(string restaurantName);
 
         User Add(User user);

@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using ApiRestaurantes.Models.DTOs.UsersDTOs.Request;
+using ApiRestaurantes.Models.DTOs.UsersDTOs.Response;
 using ApiRestaurantes.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -49,6 +50,32 @@ namespace ApiRestaurantes.Controllers
             }
 
             return Ok(restaurant);
+        }
+
+        [HttpPost("{id:int}/visits")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public IActionResult RegisterVisit(int id)
+        {
+            if (!_userService.RegisterVisit(id))
+            {
+                return NotFound(new { message = "Restaurante no encontrado." });
+            }
+
+            return NoContent();
+        }
+
+        [Authorize]
+        [HttpGet("me/visits")]
+        public ActionResult<VisitReportResponse> GetMyVisitReport()
+        {
+            var report = _userService.GetVisitReport(GetAuthenticatedUserId());
+            if (report is null)
+            {
+                return NotFound();
+            }
+
+            return Ok(report);
         }
 
         [HttpGet("{id:int}/categories")]

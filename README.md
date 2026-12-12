@@ -19,6 +19,16 @@ dotnet run
 
 Swagger queda en `/swagger`.
 
+## Visitas a la carta
+
+Al abrir la carta, la web debe llamar una vez a `POST /api/users/{id}/visits`, sin token ni cuerpo. Cada llamada suma una apertura y devuelve `204`; un restaurante inexistente devuelve `404`. Al cambiar los filtros de productos solo se consulta el menú.
+
+Con el JWT del dueño, `GET /api/users/me/visits` devuelve el total acumulado de su restaurante. Por ejemplo:
+
+```json
+{ "restaurantId": 1, "restaurantName": "La Mesa", "visitCount": 2 }
+```
+
 ## Si alguien agrega una migración
 
 ```bash

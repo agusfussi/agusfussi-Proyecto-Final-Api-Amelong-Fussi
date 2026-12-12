@@ -31,6 +31,28 @@ namespace ApiRestaurantes.Services.Implementations
             return user is null ? null : ToRestaurantResponse(user);
         }
 
+        public bool RegisterVisit(int restaurantId)
+        {
+            return _userRepository.IncrementVisitCount(restaurantId);
+        }
+
+        public VisitReportResponse? GetVisitReport(int restaurantId)
+        {
+            var user = _userRepository.GetById(restaurantId);
+
+            if (user is null)
+            {
+                return null;
+            }
+
+            return new VisitReportResponse
+            {
+                RestaurantId = user.Id,
+                RestaurantName = user.RestaurantName,
+                VisitCount = user.VisitCount
+            };
+        }
+
         public UserResponse? GetById(int id)
         {
             var user = _userRepository.GetById(id);
