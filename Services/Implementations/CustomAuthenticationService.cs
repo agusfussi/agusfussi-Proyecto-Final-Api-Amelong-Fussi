@@ -60,8 +60,9 @@ namespace ApiRestaurantes.Services.Implementations
 
             var claims = new[]
             {
+                // "sub" es el claim del que el front saca el id del usuario
                 new Claim(
-                    ClaimTypes.NameIdentifier,
+                    "sub",
                     user.Id.ToString()),
 
                 new Claim(

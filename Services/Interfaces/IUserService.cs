@@ -17,6 +17,10 @@ namespace ApiRestaurantes.Services.Interfaces
 			int id,
 			UpdateUserRequest request);
 
+		Task<bool> IsRestaurantNameTakenAsync(
+			string restaurantName,
+			int userId);
+
 		Task<bool> DeleteAsync(int id);
 	}
 }

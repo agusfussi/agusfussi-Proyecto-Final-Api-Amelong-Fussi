@@ -95,6 +95,19 @@ namespace ApiRestaurantes.Controllers
                 return Unauthorized();
             }
 
+            var isNameTaken =
+                await _userService.IsRestaurantNameTakenAsync(
+                    request.RestaurantName,
+                    userId.Value);
+
+            if (isNameTaken)
+            {
+                return Conflict(new
+                {
+                    message = "Ya existe un restaurante con ese nombre."
+                });
+            }
+
             var user = await _userService.UpdateAsync(
                 userId.Value,
                 request);

@@ -97,6 +97,18 @@ namespace ApiRestaurantes.Services.Implementations
             return ToResponse(user);
         }
 
+        // Indica si el nombre ya lo usa otro restaurante distinto al del usuario
+        public async Task<bool> IsRestaurantNameTakenAsync(
+            string restaurantName,
+            int userId)
+        {
+            var existingUser =
+                await _userRepository.GetByRestaurantNameAsync(
+                    restaurantName.Trim());
+
+            return existingUser is not null && existingUser.Id != userId;
+        }
+
         public async Task<bool> DeleteAsync(int id)
         {
             var user = await _userRepository.GetByIdAsync(id);
