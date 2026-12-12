@@ -4,16 +4,16 @@ namespace ApiRestaurantes.Repositories.Interfaces
 {
     public interface IUserRepository
     {
-        Task<User?> GetByIdAsync(int id);
+        List<User> GetAll();
 
-        Task<User?> GetByRestaurantNameAsync(string restaurantName);
+        User? GetById(int id);
 
-        Task<List<User>> GetAllAsync();
+        User? GetByRestaurantName(string restaurantName);
 
-        Task AddAsync(User user);
+        User Add(User user);
 
-        void Delete(User user);
+        bool Update(User user);
 
-        Task SaveChangesAsync();
+        bool Delete(int id);
     }
 }

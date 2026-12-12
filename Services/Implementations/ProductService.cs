@@ -23,21 +23,21 @@ namespace ApiRestaurantes.Services.Implementations
         }
 
         // Devuelve null si el restaurante no existe
-        public async Task<List<ProductResponse>?> GetByUserIdAsync(
+        public List<ProductResponse>? GetByUserId(
             int userId,
             int? categoryId = null,
             bool? featured = null,
             bool? discounted = null,
             bool? happyHour = null)
         {
-            var restaurant = await _userService.GetRestaurantByIdAsync(userId);
+            var restaurant = _userService.GetRestaurantById(userId);
 
             if (restaurant is null)
             {
                 return null;
             }
 
-            var products = await _productRepository.GetByUserIdAsync(
+            var products = _productRepository.GetByUserId(
                 userId,
                 categoryId,
                 featured,
@@ -47,24 +47,24 @@ namespace ApiRestaurantes.Services.Implementations
             return products.Select(ToResponse).ToList();
         }
 
-        public async Task<ProductResponse?> GetByIdAsync(int id)
+        public ProductResponse? GetById(int id)
         {
-            var product = await _productRepository.GetByIdAsync(id);
+            var product = _productRepository.GetById(id);
 
             return product is null ? null : ToResponse(product);
         }
 
-        public async Task<bool> IsOwnerAsync(int id, int userId)
+        public bool IsOwner(int id, int userId)
         {
-            return await GetOwnProductAsync(id, userId) is not null;
+            return GetOwnProduct(id, userId) is not null;
         }
 
         // Devuelve null si la categoría no existe o es de otro restaurante
-        public async Task<ProductResponse?> CreateAsync(
+        public ProductResponse? Create(
             int userId,
             CreateProductRequest request)
         {
-            if (!await _categoryService.BelongsToUserAsync(
+            if (!_categoryService.BelongsToUser(
                     request.CategoryId,
                     userId))
             {
@@ -85,23 +85,22 @@ namespace ApiRestaurantes.Services.Implementations
                 UserId = userId
             };
 
-            await _productRepository.AddAsync(product);
-            await _productRepository.SaveChangesAsync();
+            _productRepository.Add(product);
 
             // Se vuelve a leer para traer los nombres de categoría y restaurante
-            return await GetByIdAsync(product.Id);
+            return GetById(product.Id);
         }
 
         // Devuelve null si el producto o la categoría no son del restaurante
-        public async Task<ProductResponse?> UpdateAsync(
+        public ProductResponse? Update(
             int id,
             int userId,
             UpdateProductRequest request)
         {
-            var product = await GetOwnProductAsync(id, userId);
+            var product = GetOwnProduct(id, userId);
 
             if (product is null ||
-                !await _categoryService.BelongsToUserAsync(
+                !_categoryService.BelongsToUser(
                     request.CategoryId,
                     userId))
             {
@@ -118,32 +117,27 @@ namespace ApiRestaurantes.Services.Implementations
             product.Discount = request.Discount;
             product.HasHappyHour = request.HasHappyHour;
 
-            await _productRepository.SaveChangesAsync();
+            _productRepository.Update(product);
 
-            return await GetByIdAsync(product.Id);
+            return GetById(product.Id);
         }
 
-        public async Task<bool> DeleteAsync(int id, int userId)
+        public bool Delete(int id, int userId)
         {
-            var product = await GetOwnProductAsync(id, userId);
-
-            if (product is null)
+            if (!IsOwner(id, userId))
             {
                 return false;
             }
 
-            _productRepository.Delete(product);
-            await _productRepository.SaveChangesAsync();
-
-            return true;
+            return _productRepository.Delete(id);
         }
 
-        public async Task<ProductResponse?> SetDiscountAsync(
+        public ProductResponse? SetDiscount(
             int id,
             int userId,
             SetDiscountRequest request)
         {
-            var product = await GetOwnProductAsync(id, userId);
+            var product = GetOwnProduct(id, userId);
 
             if (product is null)
             {
@@ -152,17 +146,17 @@ namespace ApiRestaurantes.Services.Implementations
 
             product.Discount = request.Discount;
 
-            await _productRepository.SaveChangesAsync();
+            _productRepository.Update(product);
 
             return ToResponse(product);
         }
 
         // Si el happy hour está prendido lo apaga, y al revés
-        public async Task<ProductResponse?> ToggleHappyHourAsync(
+        public ProductResponse? ToggleHappyHour(
             int id,
             int userId)
         {
-            var product = await GetOwnProductAsync(id, userId);
+            var product = GetOwnProduct(id, userId);
 
             if (product is null)
             {
@@ -171,17 +165,22 @@ namespace ApiRestaurantes.Services.Implementations
 
             product.HasHappyHour = !product.HasHappyHour;
 
-            await _productRepository.SaveChangesAsync();
+            _productRepository.Update(product);
 
             return ToResponse(product);
         }
 
         // Devuelve null si el producto no existe o es de otro restaurante
-        private async Task<Product?> GetOwnProductAsync(int id, int userId)
+        private Product? GetOwnProduct(int id, int userId)
         {
-            var product = await _productRepository.GetByIdAsync(id);
+            var product = _productRepository.GetById(id);
 
-            return product?.UserId == userId ? product : null;
+            if (product is null || product.UserId != userId)
+            {
+                return null;
+            }
+
+            return product;
         }
 
         private static ProductResponse ToResponse(Product product)

@@ -20,31 +20,31 @@ namespace ApiRestaurantes.Services.Implementations
         }
 
         // Devuelve null si el restaurante no existe
-        public async Task<List<CategoryResponse>?> GetByUserIdAsync(int userId)
+        public List<CategoryResponse>? GetByUserId(int userId)
         {
-            var restaurant = await _userService.GetRestaurantByIdAsync(userId);
+            var restaurant = _userService.GetRestaurantById(userId);
 
             if (restaurant is null)
             {
                 return null;
             }
 
-            var categories = await _categoryRepository.GetByUserIdAsync(userId);
+            var categories = _categoryRepository.GetByUserId(userId);
 
             return categories.Select(ToResponse).ToList();
         }
 
-        public async Task<bool> BelongsToUserAsync(int id, int userId)
+        public bool BelongsToUser(int id, int userId)
         {
-            return await GetOwnCategoryAsync(id, userId) is not null;
+            return GetOwnCategory(id, userId) is not null;
         }
 
         // Devuelve null si la cuenta del token ya no existe
-        public async Task<CategoryResponse?> CreateAsync(
+        public CategoryResponse? Create(
             int userId,
             CreateCategoryRequest request)
         {
-            var restaurant = await _userService.GetRestaurantByIdAsync(userId);
+            var restaurant = _userService.GetRestaurantById(userId);
 
             if (restaurant is null)
             {
@@ -57,18 +57,17 @@ namespace ApiRestaurantes.Services.Implementations
                 UserId = userId
             };
 
-            await _categoryRepository.AddAsync(category);
-            await _categoryRepository.SaveChangesAsync();
+            _categoryRepository.Add(category);
 
             return ToResponse(category);
         }
 
-        public async Task<CategoryResponse?> UpdateAsync(
+        public CategoryResponse? Update(
             int id,
             int userId,
             UpdateCategoryRequest request)
         {
-            var category = await GetOwnCategoryAsync(id, userId);
+            var category = GetOwnCategory(id, userId);
 
             if (category is null)
             {
@@ -77,33 +76,33 @@ namespace ApiRestaurantes.Services.Implementations
 
             category.Name = request.Name.Trim();
 
-            await _categoryRepository.SaveChangesAsync();
+            _categoryRepository.Update(category);
 
             return ToResponse(category);
         }
 
         // Al borrar la categoría se borran también sus productos (cascada)
-        public async Task<bool> DeleteAsync(int id, int userId)
+        public bool Delete(int id, int userId)
         {
-            var category = await GetOwnCategoryAsync(id, userId);
-
-            if (category is null)
+            if (!BelongsToUser(id, userId))
             {
                 return false;
             }
 
-            _categoryRepository.Delete(category);
-            await _categoryRepository.SaveChangesAsync();
-
-            return true;
+            return _categoryRepository.Delete(id);
         }
 
         // Devuelve null si la categoría no existe o es de otro restaurante
-        private async Task<Category?> GetOwnCategoryAsync(int id, int userId)
+        private Category? GetOwnCategory(int id, int userId)
         {
-            var category = await _categoryRepository.GetByIdAsync(id);
+            var category = _categoryRepository.GetById(id);
 
-            return category?.UserId == userId ? category : null;
+            if (category is null || category.UserId != userId)
+            {
+                return null;
+            }
+
+            return category;
         }
 
         private static CategoryResponse ToResponse(Category category)

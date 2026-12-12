@@ -4,19 +4,19 @@ namespace ApiRestaurantes.Repositories.Interfaces
 {
     public interface IProductRepository
     {
-        Task<List<Product>> GetByUserIdAsync(
+        List<Product> GetByUserId(
             int userId,
             int? categoryId,
             bool? featured,
             bool? discounted,
             bool? happyHour);
 
-        Task<Product?> GetByIdAsync(int id);
+        Product? GetById(int id);
 
-        Task AddAsync(Product product);
+        Product Add(Product product);
 
-        void Delete(Product product);
+        bool Update(Product product);
 
-        Task SaveChangesAsync();
+        bool Delete(int id);
     }
 }

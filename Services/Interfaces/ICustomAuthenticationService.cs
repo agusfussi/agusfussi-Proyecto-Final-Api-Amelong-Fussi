@@ -5,6 +5,6 @@ namespace ApiRestaurantes.Services.Interfaces
 {
     public interface ICustomAuthenticationService
     {
-        Task<LoginResponse?> LoginAsync(LoginRequest request);
+        LoginResponse? Login(LoginRequest request);
     }
 }

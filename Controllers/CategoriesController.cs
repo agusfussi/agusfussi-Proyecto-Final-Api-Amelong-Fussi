@@ -17,36 +17,14 @@ namespace ApiRestaurantes.Controllers
             _categoryService = categoryService;
         }
 
-        // Público: la "/" inicial hace que no se use el prefijo api/categories
-        [HttpGet("/api/users/{userId:int}/categories")]
-        public async Task<IActionResult> GetByRestaurant(int userId)
-        {
-            var categories = await _categoryService.GetByUserIdAsync(userId);
-
-            if (categories is null)
-            {
-                return NotFound(new
-                {
-                    message = "Restaurante no encontrado."
-                });
-            }
-
-            return Ok(categories);
-        }
-
         [Authorize]
         [HttpPost]
-        public async Task<IActionResult> Create(CreateCategoryRequest request)
+        public IActionResult Create(CreateCategoryRequest request)
         {
             var userId = GetAuthenticatedUserId();
 
-            if (userId is null)
-            {
-                return Unauthorized();
-            }
-
-            var category = await _categoryService.CreateAsync(
-                userId.Value,
+            var category = _categoryService.Create(
+                userId,
                 request);
 
             if (category is null)
@@ -58,26 +36,21 @@ namespace ApiRestaurantes.Controllers
             }
 
             return Created(
-                $"/api/users/{userId.Value}/categories",
+                $"/api/users/{userId}/categories",
                 category);
         }
 
         [Authorize]
         [HttpPut("{id:int}")]
-        public async Task<IActionResult> Update(
+        public IActionResult Update(
             int id,
             UpdateCategoryRequest request)
         {
             var userId = GetAuthenticatedUserId();
 
-            if (userId is null)
-            {
-                return Unauthorized();
-            }
-
-            var category = await _categoryService.UpdateAsync(
+            var category = _categoryService.Update(
                 id,
-                userId.Value,
+                userId,
                 request);
 
             if (category is null)
@@ -90,18 +63,13 @@ namespace ApiRestaurantes.Controllers
 
         [Authorize]
         [HttpDelete("{id:int}")]
-        public async Task<IActionResult> Delete(int id)
+        public IActionResult Delete(int id)
         {
             var userId = GetAuthenticatedUserId();
 
-            if (userId is null)
-            {
-                return Unauthorized();
-            }
-
-            var wasDeleted = await _categoryService.DeleteAsync(
+            var wasDeleted = _categoryService.Delete(
                 id,
-                userId.Value);
+                userId);
 
             if (!wasDeleted)
             {
@@ -119,15 +87,13 @@ namespace ApiRestaurantes.Controllers
             });
         }
 
-        private int? GetAuthenticatedUserId()
+        // El id viaja en el claim "sub", que .NET lee como NameIdentifier
+        private int GetAuthenticatedUserId()
         {
-            var idValue = User
-                .FindFirst(ClaimTypes.NameIdentifier)?
-                .Value;
-
-            return int.TryParse(idValue, out var id)
-                ? id
-                : null;
+            return int.Parse(User.Claims
+                .FirstOrDefault(claim =>
+                    claim.Type == ClaimTypes.NameIdentifier)!
+                .Value);
         }
     }
 }

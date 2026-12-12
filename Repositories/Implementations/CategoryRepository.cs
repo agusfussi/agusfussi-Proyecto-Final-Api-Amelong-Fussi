@@ -1,7 +1,6 @@
 using ApiRestaurantes.Data;
 using ApiRestaurantes.Entities;
 using ApiRestaurantes.Repositories.Interfaces;
-using Microsoft.EntityFrameworkCore;
 
 namespace ApiRestaurantes.Repositories.Implementations
 {
@@ -14,32 +13,60 @@ namespace ApiRestaurantes.Repositories.Implementations
             _context = context;
         }
 
-        public Task<List<Category>> GetByUserIdAsync(int userId)
+        public List<Category> GetByUserId(int userId)
         {
             return _context.Categories
                 .Where(category => category.UserId == userId)
-                .ToListAsync();
+                .ToList();
         }
 
-        public Task<Category?> GetByIdAsync(int id)
+        public Category? GetById(int id)
         {
             return _context.Categories
-                .FirstOrDefaultAsync(category => category.Id == id);
+                .FirstOrDefault(category => category.Id == id);
         }
 
-        public async Task AddAsync(Category category)
+        public Category Add(Category category)
         {
-            await _context.Categories.AddAsync(category);
+            _context.Categories.Add(category);
+            _context.SaveChanges();
+
+            return category;
         }
 
-        public void Delete(Category category)
+        // Devuelve false si no existe
+        public bool Update(Category category)
         {
+            var existingCategory = _context.Categories
+                .FirstOrDefault(item => item.Id == category.Id);
+
+            if (existingCategory is null)
+            {
+                return false;
+            }
+
+            existingCategory.Name = category.Name;
+
+            _context.SaveChanges();
+
+            return true;
+        }
+
+        // Devuelve false si no existe
+        public bool Delete(int id)
+        {
+            var category = _context.Categories
+                .FirstOrDefault(item => item.Id == id);
+
+            if (category is null)
+            {
+                return false;
+            }
+
             _context.Categories.Remove(category);
-        }
+            _context.SaveChanges();
 
-        public async Task SaveChangesAsync()
-        {
-            await _context.SaveChangesAsync();
+            return true;
         }
     }
 }

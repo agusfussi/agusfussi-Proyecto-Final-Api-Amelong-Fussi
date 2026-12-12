@@ -14,67 +14,86 @@ namespace ApiRestaurantes.Repositories.Implementations
             _context = context;
         }
 
-        // Cada filtro se aplica solo si viene con valor
-        public Task<List<Product>> GetByUserIdAsync(
+        // Si un filtro viene en null, esa condición no filtra nada
+        public List<Product> GetByUserId(
             int userId,
             int? categoryId,
             bool? featured,
             bool? discounted,
             bool? happyHour)
         {
-            var query = _context.Products
+            return _context.Products
                 .Include(product => product.Category)
                 .Include(product => product.User)
-                .Where(product => product.UserId == userId);
-
-            if (categoryId is not null)
-            {
-                query = query.Where(product =>
-                    product.CategoryId == categoryId);
-            }
-
-            if (featured is not null)
-            {
-                query = query.Where(product =>
-                    product.Featured == featured);
-            }
-
-            if (discounted is not null)
-            {
-                query = query.Where(product =>
-                    product.Discount > 0 == discounted);
-            }
-
-            if (happyHour is not null)
-            {
-                query = query.Where(product =>
-                    product.HasHappyHour == happyHour);
-            }
-
-            return query.ToListAsync();
+                .Where(product => product.UserId == userId)
+                .Where(product => categoryId == null
+                    || product.CategoryId == categoryId)
+                .Where(product => featured == null
+                    || product.Featured == featured)
+                .Where(product => discounted == null
+                    || (product.Discount > 0) == discounted)
+                .Where(product => happyHour == null
+                    || product.HasHappyHour == happyHour)
+                .ToList();
         }
 
-        public Task<Product?> GetByIdAsync(int id)
+        public Product? GetById(int id)
         {
             return _context.Products
                 .Include(product => product.Category)
                 .Include(product => product.User)
-                .FirstOrDefaultAsync(product => product.Id == id);
+                .FirstOrDefault(product => product.Id == id);
         }
 
-        public async Task AddAsync(Product product)
+        public Product Add(Product product)
         {
-            await _context.Products.AddAsync(product);
+            _context.Products.Add(product);
+            _context.SaveChanges();
+
+            return product;
         }
 
-        public void Delete(Product product)
+        // Devuelve false si no existe
+        public bool Update(Product product)
         {
+            var existingProduct = _context.Products
+                .FirstOrDefault(item => item.Id == product.Id);
+
+            if (existingProduct is null)
+            {
+                return false;
+            }
+
+            existingProduct.Name = product.Name;
+            existingProduct.Description = product.Description;
+            existingProduct.Price = product.Price;
+            existingProduct.CategoryId = product.CategoryId;
+            existingProduct.Featured = product.Featured;
+            existingProduct.Labels = product.Labels;
+            existingProduct.RecommendedFor = product.RecommendedFor;
+            existingProduct.Discount = product.Discount;
+            existingProduct.HasHappyHour = product.HasHappyHour;
+
+            _context.SaveChanges();
+
+            return true;
+        }
+
+        // Devuelve false si no existe
+        public bool Delete(int id)
+        {
+            var product = _context.Products
+                .FirstOrDefault(item => item.Id == id);
+
+            if (product is null)
+            {
+                return false;
+            }
+
             _context.Products.Remove(product);
-        }
+            _context.SaveChanges();
 
-        public async Task SaveChangesAsync()
-        {
-            await _context.SaveChangesAsync();
+            return true;
         }
     }
 }

@@ -5,19 +5,19 @@ namespace ApiRestaurantes.Services.Interfaces
 {
     public interface ICategoryService
     {
-        Task<List<CategoryResponse>?> GetByUserIdAsync(int userId);
+        List<CategoryResponse>? GetByUserId(int userId);
 
-        Task<bool> BelongsToUserAsync(int id, int userId);
+        bool BelongsToUser(int id, int userId);
 
-        Task<CategoryResponse?> CreateAsync(
+        CategoryResponse? Create(
             int userId,
             CreateCategoryRequest request);
 
-        Task<CategoryResponse?> UpdateAsync(
+        CategoryResponse? Update(
             int id,
             int userId,
             UpdateCategoryRequest request);
 
-        Task<bool> DeleteAsync(int id, int userId);
+        bool Delete(int id, int userId);
     }
 }

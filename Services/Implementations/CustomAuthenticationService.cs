@@ -1,12 +1,9 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using ApiRestaurantes.Entities;
 using ApiRestaurantes.Models.DTOs.UsersDTOs.Request;
 using ApiRestaurantes.Models.DTOs.UsersDTOs.Response;
-using ApiRestaurantes.Repositories.Interfaces;
 using ApiRestaurantes.Services.Interfaces;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 
 namespace ApiRestaurantes.Services.Implementations
@@ -14,34 +11,24 @@ namespace ApiRestaurantes.Services.Implementations
     public class CustomAuthenticationService
         : ICustomAuthenticationService
     {
-        private readonly IUserRepository _userRepository;
+        private readonly IUserService _userService;
         private readonly IConfiguration _configuration;
-        private readonly PasswordHasher<User> _passwordHasher = new();
 
         public CustomAuthenticationService(
-            IUserRepository userRepository,
+            IUserService userService,
             IConfiguration configuration)
         {
-            _userRepository = userRepository;
+            _userService = userService;
             _configuration = configuration;
         }
 
-        public async Task<LoginResponse?> LoginAsync(LoginRequest request)
+        public LoginResponse? Login(LoginRequest request)
         {
-            var user = await _userRepository.GetByRestaurantNameAsync(
-                request.RestaurantName.Trim());
-
-            if (user is null)
-            {
-                return null;
-            }
-
-            var verificationResult = _passwordHasher.VerifyHashedPassword(
-                user,
-                user.PasswordHash,
+            var user = _userService.Authenticate(
+                request.RestaurantName,
                 request.Password);
 
-            if (verificationResult == PasswordVerificationResult.Failed)
+            if (user is null)
             {
                 return null;
             }

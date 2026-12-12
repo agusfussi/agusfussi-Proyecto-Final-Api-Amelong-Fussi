@@ -17,34 +17,34 @@ namespace ApiRestaurantes.Services.Implementations
             _userRepository = userRepository;
         }
 
-        public async Task<List<RestaurantResponse>> GetAllRestaurantsAsync()
+        public List<RestaurantResponse> GetAllRestaurants()
         {
-            var users = await _userRepository.GetAllAsync();
+            var users = _userRepository.GetAll();
 
             return users.Select(ToRestaurantResponse).ToList();
         }
 
-        public async Task<RestaurantResponse?> GetRestaurantByIdAsync(int id)
+        public RestaurantResponse? GetRestaurantById(int id)
         {
-            var user = await _userRepository.GetByIdAsync(id);
+            var user = _userRepository.GetById(id);
 
             return user is null ? null : ToRestaurantResponse(user);
         }
 
-        public async Task<UserResponse?> GetByIdAsync(int id)
+        public UserResponse? GetById(int id)
         {
-            var user = await _userRepository.GetByIdAsync(id);
+            var user = _userRepository.GetById(id);
 
             return user is null ? null : ToResponse(user);
         }
 
-        public async Task<UserResponse?> RegisterAsync(
+        public UserResponse? Register(
             RegisterUserRequest request)
         {
             var restaurantName = request.RestaurantName.Trim();
 
             var existingUser =
-                await _userRepository.GetByRestaurantNameAsync(restaurantName);
+                _userRepository.GetByRestaurantName(restaurantName);
 
             if (existingUser is not null)
             {
@@ -63,17 +63,16 @@ namespace ApiRestaurantes.Services.Implementations
             user.PasswordHash =
                 _passwordHasher.HashPassword(user, request.Password);
 
-            await _userRepository.AddAsync(user);
-            await _userRepository.SaveChangesAsync();
+            _userRepository.Add(user);
 
             return ToResponse(user);
         }
 
-        public async Task<UserResponse?> UpdateAsync(
+        public UserResponse? Update(
             int id,
             UpdateUserRequest request)
         {
-            var user = await _userRepository.GetByIdAsync(id);
+            var user = _userRepository.GetById(id);
 
             if (user is null)
             {
@@ -92,36 +91,50 @@ namespace ApiRestaurantes.Services.Implementations
                     _passwordHasher.HashPassword(user, request.Password);
             }
 
-            await _userRepository.SaveChangesAsync();
+            _userRepository.Update(user);
 
             return ToResponse(user);
         }
 
         // Indica si el nombre ya lo usa otro restaurante distinto al del usuario
-        public async Task<bool> IsRestaurantNameTakenAsync(
+        public bool IsRestaurantNameTaken(
             string restaurantName,
             int userId)
         {
             var existingUser =
-                await _userRepository.GetByRestaurantNameAsync(
+                _userRepository.GetByRestaurantName(
                     restaurantName.Trim());
 
             return existingUser is not null && existingUser.Id != userId;
         }
 
-        public async Task<bool> DeleteAsync(int id)
+        // Devuelve null si el restaurante no existe o la contraseña es incorrecta
+        public User? Authenticate(string restaurantName, string password)
         {
-            var user = await _userRepository.GetByIdAsync(id);
+            var user = _userRepository.GetByRestaurantName(
+                restaurantName.Trim());
 
             if (user is null)
             {
-                return false;
+                return null;
             }
 
-            _userRepository.Delete(user);
-            await _userRepository.SaveChangesAsync();
+            var verificationResult = _passwordHasher.VerifyHashedPassword(
+                user,
+                user.PasswordHash,
+                password);
 
-            return true;
+            if (verificationResult == PasswordVerificationResult.Failed)
+            {
+                return null;
+            }
+
+            return user;
+        }
+
+        public bool Delete(int id)
+        {
+            return _userRepository.Delete(id);
         }
 
         private static UserResponse ToResponse(User user)

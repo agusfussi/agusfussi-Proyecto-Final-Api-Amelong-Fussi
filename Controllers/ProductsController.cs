@@ -17,34 +17,10 @@ namespace ApiRestaurantes.Controllers
             _productService = productService;
         }
 
-        // Público: menú del restaurante, con filtros opcionales por query string
-        [HttpGet("/api/users/{userId:int}/products")]
-        public async Task<IActionResult> GetByRestaurant(
-            int userId,
-            [FromQuery] int? categoryId,
-            [FromQuery] bool? featured,
-            [FromQuery] bool? discounted,
-            [FromQuery] bool? happyHour)
-        {
-            var products = await _productService.GetByUserIdAsync(
-                userId,
-                categoryId,
-                featured,
-                discounted,
-                happyHour);
-
-            if (products is null)
-            {
-                return RestaurantNotFound();
-            }
-
-            return Ok(products);
-        }
-
         [HttpGet("{id:int}")]
-        public async Task<IActionResult> GetById(int id)
+        public IActionResult GetById(int id)
         {
-            var product = await _productService.GetByIdAsync(id);
+            var product = _productService.GetById(id);
 
             if (product is null)
             {
@@ -56,17 +32,12 @@ namespace ApiRestaurantes.Controllers
 
         [Authorize]
         [HttpGet("me")]
-        public async Task<IActionResult> GetMyProducts()
+        public IActionResult GetMyProducts()
         {
             var userId = GetAuthenticatedUserId();
 
-            if (userId is null)
-            {
-                return Unauthorized();
-            }
-
-            var products = await _productService.GetByUserIdAsync(
-                userId.Value);
+            var products = _productService.GetByUserId(
+                userId);
 
             if (products is null)
             {
@@ -78,17 +49,12 @@ namespace ApiRestaurantes.Controllers
 
         [Authorize]
         [HttpPost]
-        public async Task<IActionResult> Create(CreateProductRequest request)
+        public IActionResult Create(CreateProductRequest request)
         {
             var userId = GetAuthenticatedUserId();
 
-            if (userId is null)
-            {
-                return Unauthorized();
-            }
-
-            var product = await _productService.CreateAsync(
-                userId.Value,
+            var product = _productService.Create(
+                userId,
                 request);
 
             if (product is null)
@@ -104,25 +70,20 @@ namespace ApiRestaurantes.Controllers
 
         [Authorize]
         [HttpPut("{id:int}")]
-        public async Task<IActionResult> Update(
+        public IActionResult Update(
             int id,
             UpdateProductRequest request)
         {
             var userId = GetAuthenticatedUserId();
 
-            if (userId is null)
-            {
-                return Unauthorized();
-            }
-
-            if (!await _productService.IsOwnerAsync(id, userId.Value))
+            if (!_productService.IsOwner(id, userId))
             {
                 return ProductNotFound();
             }
 
-            var product = await _productService.UpdateAsync(
+            var product = _productService.Update(
                 id,
-                userId.Value,
+                userId,
                 request);
 
             if (product is null)
@@ -135,18 +96,13 @@ namespace ApiRestaurantes.Controllers
 
         [Authorize]
         [HttpDelete("{id:int}")]
-        public async Task<IActionResult> Delete(int id)
+        public IActionResult Delete(int id)
         {
             var userId = GetAuthenticatedUserId();
 
-            if (userId is null)
-            {
-                return Unauthorized();
-            }
-
-            var wasDeleted = await _productService.DeleteAsync(
+            var wasDeleted = _productService.Delete(
                 id,
-                userId.Value);
+                userId);
 
             if (!wasDeleted)
             {
@@ -158,20 +114,15 @@ namespace ApiRestaurantes.Controllers
 
         [Authorize]
         [HttpPost("{id:int}/discount")]
-        public async Task<IActionResult> SetDiscount(
+        public IActionResult SetDiscount(
             int id,
             SetDiscountRequest request)
         {
             var userId = GetAuthenticatedUserId();
 
-            if (userId is null)
-            {
-                return Unauthorized();
-            }
-
-            var product = await _productService.SetDiscountAsync(
+            var product = _productService.SetDiscount(
                 id,
-                userId.Value,
+                userId,
                 request);
 
             if (product is null)
@@ -184,18 +135,13 @@ namespace ApiRestaurantes.Controllers
 
         [Authorize]
         [HttpPut("{id:int}/happyHour")]
-        public async Task<IActionResult> ToggleHappyHour(int id)
+        public IActionResult ToggleHappyHour(int id)
         {
             var userId = GetAuthenticatedUserId();
 
-            if (userId is null)
-            {
-                return Unauthorized();
-            }
-
-            var product = await _productService.ToggleHappyHourAsync(
+            var product = _productService.ToggleHappyHour(
                 id,
-                userId.Value);
+                userId);
 
             if (product is null)
             {
@@ -229,15 +175,13 @@ namespace ApiRestaurantes.Controllers
             });
         }
 
-        private int? GetAuthenticatedUserId()
+        // El id viaja en el claim "sub", que .NET lee como NameIdentifier
+        private int GetAuthenticatedUserId()
         {
-            var idValue = User
-                .FindFirst(ClaimTypes.NameIdentifier)?
-                .Value;
-
-            return int.TryParse(idValue, out var id)
-                ? id
-                : null;
+            return int.Parse(User.Claims
+                .FirstOrDefault(claim =>
+                    claim.Type == ClaimTypes.NameIdentifier)!
+                .Value);
         }
     }
 }

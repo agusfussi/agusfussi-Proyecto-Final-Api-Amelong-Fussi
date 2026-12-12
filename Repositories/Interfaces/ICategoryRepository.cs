@@ -4,14 +4,14 @@ namespace ApiRestaurantes.Repositories.Interfaces
 {
     public interface ICategoryRepository
     {
-        Task<List<Category>> GetByUserIdAsync(int userId);
+        List<Category> GetByUserId(int userId);
 
-        Task<Category?> GetByIdAsync(int id);
+        Category? GetById(int id);
 
-        Task AddAsync(Category category);
+        Category Add(Category category);
 
-        void Delete(Category category);
+        bool Update(Category category);
 
-        Task SaveChangesAsync();
+        bool Delete(int id);
     }
 }

@@ -11,28 +11,34 @@ namespace ApiRestaurantes.Controllers
     public class UsersController : ControllerBase
     {
         private readonly IUserService _userService;
+        private readonly ICategoryService _categoryService;
+        private readonly IProductService _productService;
         private readonly ICustomAuthenticationService _authenticationService;
 
         public UsersController(
             IUserService userService,
+            ICategoryService categoryService,
+            IProductService productService,
             ICustomAuthenticationService authenticationService)
         {
             _userService = userService;
+            _categoryService = categoryService;
+            _productService = productService;
             _authenticationService = authenticationService;
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAllRestaurants()
+        public IActionResult GetAllRestaurants()
         {
-            var restaurants = await _userService.GetAllRestaurantsAsync();
+            var restaurants = _userService.GetAllRestaurants();
 
             return Ok(restaurants);
         }
 
         [HttpGet("{id:int}")]
-        public async Task<IActionResult> GetRestaurantById(int id)
+        public IActionResult GetRestaurantById(int id)
         {
-            var restaurant = await _userService.GetRestaurantByIdAsync(id);
+            var restaurant = _userService.GetRestaurantById(id);
 
             if (restaurant is null)
             {
@@ -45,11 +51,54 @@ namespace ApiRestaurantes.Controllers
             return Ok(restaurant);
         }
 
+        [HttpGet("{id:int}/categories")]
+        public IActionResult GetCategories(int id)
+        {
+            var categories = _categoryService.GetByUserId(id);
+
+            if (categories is null)
+            {
+                return NotFound(new
+                {
+                    message = "Restaurante no encontrado."
+                });
+            }
+
+            return Ok(categories);
+        }
+
+        // Menú del restaurante, con filtros opcionales por query string
+        [HttpGet("{id:int}/products")]
+        public IActionResult GetProducts(
+            int id,
+            [FromQuery] int? categoryId,
+            [FromQuery] bool? featured,
+            [FromQuery] bool? discounted,
+            [FromQuery] bool? happyHour)
+        {
+            var products = _productService.GetByUserId(
+                id,
+                categoryId,
+                featured,
+                discounted,
+                happyHour);
+
+            if (products is null)
+            {
+                return NotFound(new
+                {
+                    message = "Restaurante no encontrado."
+                });
+            }
+
+            return Ok(products);
+        }
+
         [HttpPost("register")]
-        public async Task<IActionResult> Register(
+        public IActionResult Register(
             RegisterUserRequest request)
         {
-            var user = await _userService.RegisterAsync(request);
+            var user = _userService.Register(request);
 
             if (user is null)
             {
@@ -64,16 +113,11 @@ namespace ApiRestaurantes.Controllers
 
         [Authorize]
         [HttpGet("me")]
-        public async Task<IActionResult> GetMyAccount()
+        public IActionResult GetMyAccount()
         {
             var userId = GetAuthenticatedUserId();
 
-            if (userId is null)
-            {
-                return Unauthorized();
-            }
-
-            var user = await _userService.GetByIdAsync(userId.Value);
+            var user = _userService.GetById(userId);
 
             if (user is null)
             {
@@ -85,20 +129,15 @@ namespace ApiRestaurantes.Controllers
 
         [Authorize]
         [HttpPut("me")]
-        public async Task<IActionResult> UpdateMyAccount(
+        public IActionResult UpdateMyAccount(
             UpdateUserRequest request)
         {
             var userId = GetAuthenticatedUserId();
 
-            if (userId is null)
-            {
-                return Unauthorized();
-            }
-
             var isNameTaken =
-                await _userService.IsRestaurantNameTakenAsync(
+                _userService.IsRestaurantNameTaken(
                     request.RestaurantName,
-                    userId.Value);
+                    userId);
 
             if (isNameTaken)
             {
@@ -108,8 +147,8 @@ namespace ApiRestaurantes.Controllers
                 });
             }
 
-            var user = await _userService.UpdateAsync(
-                userId.Value,
+            var user = _userService.Update(
+                userId,
                 request);
 
             if (user is null)
@@ -122,17 +161,12 @@ namespace ApiRestaurantes.Controllers
 
         [Authorize]
         [HttpDelete("me")]
-        public async Task<IActionResult> DeleteMyAccount()
+        public IActionResult DeleteMyAccount()
         {
             var userId = GetAuthenticatedUserId();
 
-            if (userId is null)
-            {
-                return Unauthorized();
-            }
-
             var wasDeleted =
-                await _userService.DeleteAsync(userId.Value);
+                _userService.Delete(userId);
 
             if (!wasDeleted)
             {
@@ -143,9 +177,9 @@ namespace ApiRestaurantes.Controllers
         }
 
         [HttpPost("login")]
-        public async Task<IActionResult> Login(LoginRequest request)
+        public IActionResult Login(LoginRequest request)
         {
-            var result = await _authenticationService.LoginAsync(request);
+            var result = _authenticationService.Login(request);
 
             if (result is null)
             {
@@ -158,15 +192,13 @@ namespace ApiRestaurantes.Controllers
             return Ok(result);
         }
 
-        private int? GetAuthenticatedUserId()
+        // El id viaja en el claim "sub", que .NET lee como NameIdentifier
+        private int GetAuthenticatedUserId()
         {
-            var idValue = User
-                .FindFirst(ClaimTypes.NameIdentifier)?
-                .Value;
-
-            return int.TryParse(idValue, out var id)
-                ? id
-                : null;
+            return int.Parse(User.Claims
+                .FirstOrDefault(claim =>
+                    claim.Type == ClaimTypes.NameIdentifier)!
+                .Value);
         }
     }
 }

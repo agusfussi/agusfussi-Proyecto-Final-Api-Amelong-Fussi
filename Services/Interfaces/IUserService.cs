@@ -1,3 +1,4 @@
+using ApiRestaurantes.Entities;
 using ApiRestaurantes.Models.DTOs.UsersDTOs.Request;
 using ApiRestaurantes.Models.DTOs.UsersDTOs.Response;
 
@@ -5,22 +6,26 @@ namespace ApiRestaurantes.Services.Interfaces
 {
 	public interface IUserService
 	{
-        Task<List<RestaurantResponse>> GetAllRestaurantsAsync();
+        List<RestaurantResponse> GetAllRestaurants();
 
-        Task<RestaurantResponse?> GetRestaurantByIdAsync(int id);
+        RestaurantResponse? GetRestaurantById(int id);
 
-        Task<UserResponse?> GetByIdAsync(int id);
+        UserResponse? GetById(int id);
 
-		Task<UserResponse?> RegisterAsync(RegisterUserRequest request);
+		UserResponse? Register(RegisterUserRequest request);
 
-		Task<UserResponse?> UpdateAsync(
+		UserResponse? Update(
 			int id,
 			UpdateUserRequest request);
 
-		Task<bool> IsRestaurantNameTakenAsync(
+		bool IsRestaurantNameTaken(
 			string restaurantName,
 			int userId);
 
-		Task<bool> DeleteAsync(int id);
+		User? Authenticate(
+			string restaurantName,
+			string password);
+
+		bool Delete(int id);
 	}
 }
