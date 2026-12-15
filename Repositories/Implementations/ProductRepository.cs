@@ -13,8 +13,7 @@ namespace ApiRestaurantes.Repositories.Implementations
         {
             _context = context;
         }
-
-        // Si un filtro viene en null, esa condición no filtra nada
+        
         public List<Product> GetByUserId(
             int userId,
             int? categoryId,
@@ -52,8 +51,7 @@ namespace ApiRestaurantes.Repositories.Implementations
 
             return product;
         }
-
-        // Devuelve false si no existe
+        
         public bool Update(Product product)
         {
             var existingProduct = _context.Products
@@ -78,8 +76,7 @@ namespace ApiRestaurantes.Repositories.Implementations
 
             return true;
         }
-
-        // Devuelve false si no existe
+        
         public bool Delete(int id)
         {
             var product = _context.Products

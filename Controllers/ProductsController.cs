@@ -174,8 +174,7 @@ namespace ApiRestaurantes.Controllers
                 message = "La categoría no existe o no es de tu restaurante."
             });
         }
-
-        // El id viaja en el claim "sub", que .NET lee como NameIdentifier
+        
         private int GetAuthenticatedUserId()
         {
             return int.Parse(User.Claims

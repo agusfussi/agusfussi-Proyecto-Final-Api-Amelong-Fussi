@@ -33,8 +33,7 @@ namespace ApiRestaurantes.Repositories.Implementations
 
             return category;
         }
-
-        // Devuelve false si no existe
+        
         public bool Update(Category category)
         {
             var existingCategory = _context.Categories
@@ -51,8 +50,7 @@ namespace ApiRestaurantes.Repositories.Implementations
 
             return true;
         }
-
-        // Devuelve false si no existe
+        
         public bool Delete(int id)
         {
             var category = _context.Categories

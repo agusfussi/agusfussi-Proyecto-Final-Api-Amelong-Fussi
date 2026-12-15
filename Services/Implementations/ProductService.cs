@@ -21,8 +21,7 @@ namespace ApiRestaurantes.Services.Implementations
             _categoryService = categoryService;
             _userService = userService;
         }
-
-        // Devuelve null si el restaurante no existe
+        
         public List<ProductResponse>? GetByUserId(
             int userId,
             int? categoryId = null,
@@ -58,8 +57,7 @@ namespace ApiRestaurantes.Services.Implementations
         {
             return GetOwnProduct(id, userId) is not null;
         }
-
-        // Devuelve null si la categoría no existe o es de otro restaurante
+        
         public ProductResponse? Create(
             int userId,
             CreateProductRequest request)
@@ -86,12 +84,10 @@ namespace ApiRestaurantes.Services.Implementations
             };
 
             _productRepository.Add(product);
-
-            // Se vuelve a leer para traer los nombres de categoría y restaurante
+            
             return GetById(product.Id);
         }
-
-        // Devuelve null si el producto o la categoría no son del restaurante
+        
         public ProductResponse? Update(
             int id,
             int userId,
@@ -151,7 +147,6 @@ namespace ApiRestaurantes.Services.Implementations
             return ToResponse(product);
         }
 
-        // Si el happy hour está prendido lo apaga, y al revés
         public ProductResponse? ToggleHappyHour(
             int id,
             int userId)
@@ -169,8 +164,7 @@ namespace ApiRestaurantes.Services.Implementations
 
             return ToResponse(product);
         }
-
-        // Devuelve null si el producto no existe o es de otro restaurante
+        
         private Product? GetOwnProduct(int id, int userId)
         {
             var product = _productRepository.GetById(id);

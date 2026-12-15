@@ -90,8 +90,7 @@ namespace ApiRestaurantes.Controllers
 
             return Ok(categories);
         }
-
-        // Menú del restaurante, con filtros opcionales por query string
+        
         [HttpGet("{id:int}/products")]
         public IActionResult GetProducts(
             int id,
@@ -215,8 +214,7 @@ namespace ApiRestaurantes.Controllers
 
             return Ok(result);
         }
-
-        // El id viaja en el claim "sub", que .NET lee como NameIdentifier
+        
         private int GetAuthenticatedUserId()
         {
             return int.Parse(User.Claims

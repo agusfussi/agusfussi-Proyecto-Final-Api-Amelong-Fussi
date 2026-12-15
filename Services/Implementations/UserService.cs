@@ -120,8 +120,7 @@ namespace ApiRestaurantes.Services.Implementations
 
             return ToResponse(user);
         }
-
-        // Indica si el nombre ya lo usa otro restaurante distinto al del usuario
+        
         public bool IsRestaurantNameTaken(
             string restaurantName,
             int userId)
@@ -132,8 +131,7 @@ namespace ApiRestaurantes.Services.Implementations
 
             return existingUser is not null && existingUser.Id != userId;
         }
-
-        // Devuelve null si el restaurante no existe o la contraseña es incorrecta
+        
         public User? Authenticate(string restaurantName, string password)
         {
             var user = _userRepository.GetByRestaurantName(

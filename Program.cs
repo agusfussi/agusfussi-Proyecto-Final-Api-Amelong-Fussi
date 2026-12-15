@@ -66,7 +66,7 @@ builder.Services.AddCors(options =>
             .AllowAnyMethod());
 });
 
-// Inyección de dependencias: repositories y services (Scoped = uno por request)
+// Inyección de dependencias: repositories y services
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();

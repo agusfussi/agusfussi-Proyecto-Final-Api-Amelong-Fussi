@@ -23,8 +23,7 @@ namespace ApiRestaurantes.Repositories.Implementations
             return _context.Users
                 .FirstOrDefault(user => user.Id == id);
         }
-
-        // Devuelve false si no existe
+        
         public bool IncrementVisitCount(int id)
         {
             var user = _context.Users
@@ -55,8 +54,7 @@ namespace ApiRestaurantes.Repositories.Implementations
 
             return user;
         }
-
-        // Devuelve false si no existe
+        
         public bool Update(User user)
         {
             var existingUser = _context.Users
@@ -78,8 +76,7 @@ namespace ApiRestaurantes.Repositories.Implementations
 
             return true;
         }
-
-        // Devuelve false si no existe
+        
         public bool Delete(int id)
         {
             var user = _context.Users

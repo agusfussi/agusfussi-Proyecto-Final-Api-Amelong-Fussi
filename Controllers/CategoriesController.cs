@@ -86,8 +86,7 @@ namespace ApiRestaurantes.Controllers
                 message = "Categoría no encontrada."
             });
         }
-
-        // El id viaja en el claim "sub", que .NET lee como NameIdentifier
+        
         private int GetAuthenticatedUserId()
         {
             return int.Parse(User.Claims
