@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json.Serialization;
 using ApiRestaurantes.Data;
+using ApiRestaurantes.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -8,6 +9,7 @@ using ApiRestaurantes.Repositories.Implementations;
 using ApiRestaurantes.Repositories.Interfaces;
 using ApiRestaurantes.Services.Implementations;
 using ApiRestaurantes.Services.Interfaces;
+using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -72,6 +74,7 @@ builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<ICustomAuthenticationService, CustomAuthenticationService>();
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 
 var app = builder.Build();
 

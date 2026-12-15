@@ -113,7 +113,7 @@ namespace ApiRestaurantes.Controllers
         }
 
         [Authorize]
-        [HttpPost("{id:int}/discount")]
+        [HttpPut("{id:int}/discount")]
         public IActionResult SetDiscount(
             int id,
             SetDiscountRequest request)
